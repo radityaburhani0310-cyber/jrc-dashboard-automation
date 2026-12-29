@@ -1,0 +1,78 @@
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+  <!-- Indikator Sesi OJS -->
+  <div class="lg:col-span-2 bento-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="space-y-1.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#78736A]">Status Sesi OJS</span>
+        {% if session_status == "Session Active" %}
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#6B9E78]/15 text-[#3B6B47] border border-[#6B9E78]/35">
+            Session Active
+          </span>
+        {% elif "Expired" in session_status %}
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#E07A5F]/15 text-[#B4462B] border border-[#E07A5F]/35">
+            {{ session_status }}
+          </span>
+        {% else %}
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#E6A23C]/15 text-[#9A6315] border border-[#E6A23C]/35">
+            {{ session_status }}
+          </span>
+        {% endif %}
+      </div>
+      <p class="text-xs text-[#78736A]">
+        Shared Playwright <code class="text-[#18181B] bg-[#EBE8E2] px-1.5 py-0.5 rounded">storage_state.json</code>:
+        {% if has_storage_state %}
+          <span class="text-[#3B6B47] font-medium">Tersimpan</span>
+        {% else %}
+          <span class="text-[#B4462B] font-medium">Belum ada — jalankan Interactive Login</span>
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        hx-post="/api/session/check"
+        hx-target="#session-panel"
+        hx-swap="innerHTML"
+        class="px-3.5 py-2 text-xs font-medium rounded-full bg-white hover:bg-[#EBE8E2] text-[#18181B] border border-[#DED9CF] transition"
+      >
+        Cek Sesi
+      </button>
+      <button
+        hx-post="/api/session/interactive-login"
+        hx-target="#session-panel"
+        hx-swap="innerHTML"
+        class="px-4 py-2 text-xs font-semibold rounded-full bg-[#18181B] hover:bg-[#2F2F35] text-white transition"
+      >
+        Interactive Login (OJS)
+      </button>
+    </div>
+  </div>
+
+  <!-- Global Dry-Run Toggle -->
+  <div class="bento-card p-5 flex items-center justify-between gap-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-[#78736A]">Mode Global</div>
+      <div class="mt-1 flex items-center gap-2">
+        <span class="text-sm font-semibold {% if dry_run %}text-[#9A6315]{% else %}text-[#3B6B47]{% endif %}">
+          {% if dry_run %}Dry-Run AKTIF{% else %}LIVE Mode{% endif %}
+        </span>
+      </div>
+      <p class="text-xs text-[#78736A] mt-0.5">
+        {% if dry_run %}
+          Simulasi aman tanpa menulis OJS/Sheet.
+        {% else %}
+          Agent menulis langsung ke OJS &amp; DB_Tracking.
+        {% endif %}
+      </p>
+    </div>
+
+    <button
+      hx-post="/api/dry-run/toggle"
+      hx-target="#session-panel"
+      hx-swap="innerHTML"
+      class="px-3.5 py-2 text-xs font-semibold rounded-full border transition shrink-0 {% if dry_run %}bg-[#E6A23C]/15 text-[#9A6315] border-[#E6A23C]/40 hover:bg-[#E6A23C]/25{% else %}bg-[#6B9E78]/15 text-[#3B6B47] border-[#6B9E78]/40 hover:bg-[#6B9E78]/25{% endif %}"
+    >
+      {% if dry_run %}Matikan Dry-Run{% else %}Aktifkan Dry-Run{% endif %}
+    </button>
+  </div>
+</div>

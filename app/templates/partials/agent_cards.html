@@ -1,0 +1,142 @@
+{% set bar_colors = {
+  "submission": "#E07A5F",
+  "peer_review_pull": "#C77D63",
+  "copyedit_pull": "#74A87E",
+  "decline_pull": "#B85C4F",
+  "initial_review": "#E6A23C",
+  "peer_review_decision": "#6B9E78",
+  "assign_reviewer": "#5B8DEF",
+  "cek": "#8B6BB7"
+} %}
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+  {% for agent in agents %}
+    {% set accent = bar_colors.get(agent.agent_name, "#6B9E78") %}
+    <div class="bento-card p-5 flex flex-col justify-between gap-4">
+      <div class="space-y-3">
+        <!-- Header row: Title + Status pill -->
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="text-sm font-semibold text-[#18181B]">{{ agent.display_name }}</h3>
+          {% if agent.status == "Running" %}
+            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#5B8DEF]/15 text-[#2E5CB8] border border-[#5B8DEF]/35">
+              Running
+            </span>
+          {% elif agent.status == "Error" %}
+            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-[#E07A5F]/15 text-[#B4462B] border border-[#E07A5F]/35">
+              Error
+            </span>
+          {% else %}
+            <span class="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-[#EBE8E2] text-[#5C574F]">
+              Idle
+            </span>
+          {% endif %}
+        </div>
+
+        <!-- Organic 6px progress bar (matches Work / Fitness / Self-care cards) -->
+        <div class="w-full h-1.5 rounded-full bg-[#E6E2DA] overflow-hidden">
+          {% if agent.status == "Running" %}
+            <div class="h-full rounded-full animate-pulse" style="width: 75%; background-color: {{ accent }};"></div>
+          {% elif agent.status == "Error" %}
+            <div class="h-full rounded-full" style="width: 35%; background-color: #E07A5F;"></div>
+          {% elif agent.last_run_at %}
+            <div class="h-full rounded-full" style="width: 100%; background-color: {{ accent }};"></div>
+          {% else %}
+            <div class="h-full rounded-full" style="width: 20%; background-color: {{ accent }}; opacity: 0.45;"></div>
+          {% endif %}
+        </div>
+
+        <p class="text-xs text-[#78736A] leading-relaxed">{{ agent.description }}</p>
+
+        {% if agent.last_run_at %}
+          <p class="text-[11px] text-[#8E887E]">Terakhir jalan: {{ agent.last_run_at }}</p>
+        {% endif %}
+
+        {% if agent.last_message %}
+          <p class="text-xs text-[#3F3C36] bg-white/80 border border-[#E6E2DA] rounded-xl p-2.5 break-words">
+            {{ agent.last_message }}
+          </p>
+        {% endif %}
+      </div>
+
+      <!-- Footer actions -->
+      <div class="pt-3 border-t border-[#E6E2DA] flex items-center justify-between gap-2">
+        <button
+          hx-post="/api/agents/{{ agent.agent_name }}/run"
+          hx-target="#agents-panel"
+          hx-swap="innerHTML"
+          class="px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[#18181B] hover:bg-[#2E2E33] text-white transition"
+        >
+          Run Now
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <span
+            class="px-2 py-1 text-[11px] font-medium rounded-lg bg-[#EBE8E2] text-[#4B4740]"
+            title="Berjalan otomatis setiap hari Senin dan Kamis"
+          >
+            Sen &amp; Kam
+          </span>
+          <input
+            type="time"
+            name="schedule_time"
+            value="{{ agent.schedule_time or '09:00' }}"
+            hx-post="/api/agents/{{ agent.agent_name }}/schedule"
+            hx-trigger="change"
+            hx-target="#agents-panel"
+            hx-swap="innerHTML"
+            class="px-2 py-1 text-xs rounded-lg bg-white border border-[#DED9CF] text-[#18181B] focus:outline-none focus:border-[#18181B]"
+            title="Jam jalan otomatis (WIB)"
+          />
+
+          <button
+            hx-post="/api/agents/{{ agent.agent_name }}/schedule"
+            hx-target="#agents-panel"
+            hx-swap="innerHTML"
+            class="px-3 py-1.5 text-xs font-medium rounded-full border transition {% if agent.auto_schedule %}bg-[#6B9E78]/15 text-[#3B6B47] border-[#6B9E78]/40{% else %}bg-white text-[#78736A] border-[#DED9CF]{% endif %}"
+          >
+            {% if agent.auto_schedule %}Auto: ON{% else %}Auto: OFF{% endif %}
+          </button>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+
+  <!-- 9th Bento Slot: Dark Contrast Anchor Card (Completes 3x3 Bento Grid) -->
+  <div class="bento-dark p-5 flex flex-col justify-between gap-4">
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-white/60">Idempotency SQLite</span>
+        <span class="w-2.5 h-2.5 rounded-full {% if session_status == 'Session Active' %}bg-[#6B9E78]{% else %}bg-[#E07A5F]{% endif %}"></span>
+      </div>
+      <div class="text-2xl font-semibold tracking-tight text-white">
+        {{ sync_summary.total }} <span class="text-sm font-normal text-white/60">artikel terlacak lokal</span>
+      </div>
+
+      <div class="space-y-2 pt-1 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-white/70">Editor Assigned</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white font-medium">{{ sync_summary.editor_assigned }}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-white/70">Decision Sent</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white font-medium">{{ sync_summary.decision_sent }}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-white/70">Reviewers Assigned</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white font-medium">{{ sync_summary.reviewers_assigned }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+      <span class="text-white/60">Upsert via article_id</span>
+      <button
+        type="button"
+        onclick="switchTab('pipeline'); loadPipelineIfNeeded();"
+        class="text-white font-medium hover:underline"
+      >
+        Buka Tracking System &rarr;
+      </button>
+    </div>
+  </div>
+</div>

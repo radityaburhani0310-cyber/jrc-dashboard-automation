@@ -1,0 +1,56 @@
+<div class="bento-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-[#E8E4DC] text-xs">
+      <thead class="bg-[#F2EFE9] text-[#78736A] uppercase tracking-wider text-[11px]">
+        <tr>
+          <th class="px-5 py-3 text-left font-semibold">Waktu</th>
+          <th class="px-5 py-3 text-left font-semibold">Agent</th>
+          <th class="px-5 py-3 text-left font-semibold">Status</th>
+          <th class="px-5 py-3 text-left font-semibold">Pesan</th>
+          <th class="px-5 py-3 text-left font-semibold">Screenshot</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EBE7DF] bg-[#F8F7F4]">
+        {% if not logs %}
+          <tr>
+            <td colspan="5" class="px-5 py-8 text-center text-[#78736A]">
+              Belum ada log eksekusi. Klik <strong>Run Now</strong> pada salah satu agent untuk memulai.
+            </td>
+          </tr>
+        {% else %}
+          {% for log in logs %}
+            <tr class="hover:bg-white/70 transition">
+              <td class="px-5 py-3 whitespace-nowrap text-[#78736A]">{{ log.timestamp }}</td>
+              <td class="px-5 py-3 whitespace-nowrap font-semibold text-[#18181B]">{{ log.agent_name }}</td>
+              <td class="px-5 py-3 whitespace-nowrap">
+                {% if log.status == "SUCCESS" %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#6B9E78]/15 text-[#3B6B47]">SUCCESS</span>
+                {% elif log.status == "DRY_RUN" %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6A23C]/15 text-[#9A6315]">DRY_RUN</span>
+                {% elif log.status in ("ERROR", "SESSION_EXPIRED") %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E07A5F]/15 text-[#B4462B]">{{ log.status }}</span>
+                {% else %}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EBE8E2] text-[#5C574F]">{{ log.status }}</span>
+                {% endif %}
+              </td>
+              <td class="px-5 py-3 text-[#3F3C36] max-w-xl break-words">{{ log.message }}</td>
+              <td class="px-5 py-3 whitespace-nowrap">
+                {% if log.screenshot_path %}
+                  <a
+                    href="/screenshots/{{ log.screenshot_path }}"
+                    target="_blank"
+                    class="px-2.5 py-1 rounded-full bg-white border border-[#DED9CF] text-[#18181B] hover:bg-[#EBE8E2] font-medium transition"
+                  >
+                    Lihat PNG
+                  </a>
+                {% else %}
+                  <span class="text-[#B6B0A5]">-</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>

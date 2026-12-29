@@ -1,0 +1,142 @@
+<div class="space-y-4">
+  <!-- Hero Summary Card (Warm Alabaster + Stacked Zen Pebbles) -->
+  <div class="bento-card p-6 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <div class="space-y-2 max-w-md">
+      <div class="text-xs font-medium uppercase tracking-wider text-[#78736A]">
+        Ringkasan Operasional JRC
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#18181B]">
+        Today
+      </h1>
+      <p class="text-sm text-[#78736A]">
+        {{ date_label }} &middot; OJS Journal of Robotics and Control
+      </p>
+      <div class="pt-2 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="switchTab('pipeline'); loadPipelineIfNeeded();"
+          class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#18181B] text-white hover:bg-[#2E2E33] transition"
+        >
+          Buka Tracking System &rarr;
+        </button>
+        <button
+          type="button"
+          onclick="switchTab('koneksi')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-[#DED9CF] text-[#18181B] hover:bg-[#F1EFEA] transition"
+        >
+          Pengaturan Koneksi
+        </button>
+      </div>
+    </div>
+
+    <!-- Center-Right: Stacked Zen Pebbles + Large KPI + Category Breakdown -->
+    <div class="flex flex-wrap items-center gap-6 sm:gap-8">
+      <!-- Organic 4-Stone Stacked Zen Pebbles SVG -->
+      <svg
+        width="88"
+        height="104"
+        viewBox="0 0 88 104"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        class="shrink-0 drop-shadow-sm"
+      >
+        <defs>
+          <radialGradient id="stoneCoral" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#F19A82" />
+            <stop offset="100%" stop-color="#D96B4E" />
+          </radialGradient>
+          <radialGradient id="stoneAmber" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#F7C96B" />
+            <stop offset="100%" stop-color="#DF952B" />
+          </radialGradient>
+          <radialGradient id="stoneLightSage" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#BCE0C1" />
+            <stop offset="100%" stop-color="#79B182" />
+          </radialGradient>
+          <radialGradient id="stoneDeepSage" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#8FC097" />
+            <stop offset="100%" stop-color="#4F8A5B" />
+          </radialGradient>
+        </defs>
+        <!-- Bottom shadow -->
+        <ellipse cx="44" cy="98" rx="31" ry="4" fill="#18181B" fill-opacity="0.08" />
+        <!-- Stone 4 (Base) -->
+        <rect x="11" y="72" width="66" height="24" rx="12" fill="url(#stoneDeepSage)" />
+        <!-- Stone 3 -->
+        <rect x="17" y="51" width="54" height="21" rx="10.5" fill="url(#stoneLightSage)" />
+        <!-- Stone 2 -->
+        <rect x="23" y="31" width="42" height="19" rx="9.5" fill="url(#stoneAmber)" />
+        <!-- Stone 1 (Top) -->
+        <rect x="29" y="12" width="30" height="17" rx="8.5" fill="url(#stoneCoral)" />
+      </svg>
+
+      <!-- Display KPI & Legend -->
+      <div class="space-y-3 min-w-[180px]">
+        <div class="flex items-baseline gap-2">
+          <span class="text-4xl font-semibold tracking-tight text-[#18181B]">{{ readiness_score }}%</span>
+          <span class="text-xs text-[#78736A]">Kesiapan Sistem</span>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-6">
+            <span class="flex items-center gap-2 text-[#5C574F]">
+              <span class="w-2 h-2 rounded-full bg-[#E07A5F]"></span>Sesi OJS
+            </span>
+            <span class="font-medium text-[#18181B]">{{ "Aktif" if session_ok else "Perlu Login" }}</span>
+          </div>
+          <div class="flex items-center justify-between gap-6">
+            <span class="flex items-center gap-2 text-[#5C574F]">
+              <span class="w-2 h-2 rounded-full bg-[#E6A23C]"></span>Google Sheets
+            </span>
+            <span class="font-medium text-[#18181B]">{{ "Terhubung" if sheets_ok else "Belum" }}</span>
+          </div>
+          <div class="flex items-center justify-between gap-6">
+            <span class="flex items-center gap-2 text-[#5C574F]">
+              <span class="w-2 h-2 rounded-full bg-[#8FC097]"></span>Auto-Schedule
+            </span>
+            <span class="font-medium text-[#18181B]">{{ scheduled_count }}/{{ total_agents }}</span>
+          </div>
+          <div class="flex items-center justify-between gap-6">
+            <span class="flex items-center gap-2 text-[#5C574F]">
+              <span class="w-2 h-2 rounded-full bg-[#4F8A5B]"></span>Mode Aman
+            </span>
+            <span class="font-medium text-[#18181B]">{{ "Dry-Run" if dry_run else "Live" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Horizontal Stage Selector Strip (Inspired by Mon–Sun Day Strip in Reel) -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+    <button
+      type="button"
+      onclick="filterPipelineStage('')"
+      class="rounded-2xl bg-[#18181B] text-white px-4 py-3 flex items-center justify-between border border-[#18181B] shadow-sm hover:opacity-95 transition text-left"
+    >
+      <div>
+        <div class="text-[11px] text-white/70">Semua</div>
+        <div class="text-xs font-semibold">DB_Tracking</div>
+      </div>
+      <span class="w-7 h-7 rounded-full bg-white text-[#18181B] flex items-center justify-center text-xs font-bold">
+        &infin;
+      </span>
+    </button>
+
+    {% for st in stages %}
+      <button
+        type="button"
+        onclick="filterPipelineStage('{{ st }}')"
+        class="rounded-2xl bg-[#F8F7F4] hover:bg-white text-[#18181B] px-4 py-3 flex items-center justify-between border border-[#E3DFD6] transition text-left"
+      >
+        <div>
+          <div class="text-[11px] text-[#78736A]">Stage</div>
+          <div class="text-xs font-semibold truncate max-w-[96px]">{{ st }}</div>
+        </div>
+        <span class="w-7 h-7 rounded-full bg-[#EBE8E2] text-[#18181B] flex items-center justify-center text-[11px] font-semibold">
+          {{ loop.index }}
+        </span>
+      </button>
+    {% endfor %}
+  </div>
+</div>

@@ -1,0 +1,16 @@
+services:
+  jrc-dashboard:
+    build: .
+    container_name: jrc-automation-dashboard
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - PLAYWRIGHT_HEADLESS=true
+    volumes:
+      - ./data:/app/data
+      - ./credentials:/app/credentials:ro

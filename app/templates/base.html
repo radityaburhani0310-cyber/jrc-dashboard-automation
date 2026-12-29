@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JRC Automation Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #EBE8E2;
+      color: #18181B;
+    }
+    .bento-card {
+      background-color: #F8F7F4;
+      border: 1px solid #E3DFD6;
+      border-radius: 22px;
+      box-shadow: 0 2px 14px rgba(24, 24, 27, 0.03);
+    }
+    .bento-dark {
+      background-color: #18181B;
+      border: 1px solid #27272A;
+      border-radius: 22px;
+      color: #F8F7F4;
+    }
+    .nav-pill-active {
+      background-color: #18181B;
+      color: #FFFFFF;
+    }
+    .nav-pill-idle {
+      color: #5C574F;
+    }
+    .nav-pill-idle:hover {
+      background-color: #E2DED6;
+      color: #18181B;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#18181B] selection:text-white">
+  <!-- Single-Canvas Top Pill Navigation (Routine Tracker Style) -->
+  <header class="sticky top-0 z-20 bg-[#EBE8E2]/90 backdrop-blur-md border-b border-[#DED9CF]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left Avatar & Brand -->
+      <div class="flex items-center gap-3">
+        <div
+          class="w-9 h-9 rounded-full bg-[#18181B] text-[#F8F7F4] flex items-center justify-center text-xs font-bold tracking-wide shadow-sm"
+          title="JRC Automation Dashboard"
+        >
+          JRC
+        </div>
+        <div class="hidden sm:block leading-tight">
+          <div class="text-sm font-semibold text-[#18181B]">JRC Automation Dashboard</div>
+          <div class="text-[11px] text-[#78736A]">OJS &harr; DB_Tracking</div>
+        </div>
+      </div>
+
+      <!-- Center Horizontal Pill Tabs -->
+      <nav class="flex items-center gap-1 p-1 rounded-full bg-[#E3DFD7]/70 border border-[#D9D4CA] overflow-x-auto">
+        <button
+          type="button"
+          data-tab="overview"
+          onclick="switchTab('overview')"
+          class="tab-btn nav-pill-active px-3.5 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap"
+        >
+          Today
+        </button>
+        <button
+          type="button"
+          data-tab="agents"
+          onclick="switchTab('agents')"
+          class="tab-btn nav-pill-idle px-3.5 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap"
+        >
+          Agents
+        </button>
+        <button
+          type="button"
+          data-tab="pipeline"
+          onclick="switchTab('pipeline'); loadPipelineIfNeeded();"
+          class="tab-btn nav-pill-idle px-3.5 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap"
+        >
+          Tracking System
+        </button>
+        <button
+          type="button"
+          data-tab="logs"
+          onclick="switchTab('logs')"
+          class="tab-btn nav-pill-idle px-3.5 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap"
+        >
+          Logs
+        </button>
+        <button
+          type="button"
+          data-tab="koneksi"
+          onclick="switchTab('koneksi')"
+          class="tab-btn nav-pill-idle px-3.5 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap"
+        >
+          Koneksi
+        </button>
+      </nav>
+
+      <!-- Right Compact Utility Controls -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="switchTab('koneksi')"
+          class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#F8F7F4] border border-[#DED9CF] text-[#4B4740] hover:bg-white transition"
+        >
+          Pengaturan
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    let pipelineLoaded = false;
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.remove('nav-pill-idle');
+          btn.classList.add('nav-pill-active');
+        } else {
+          btn.classList.remove('nav-pill-active');
+          btn.classList.add('nav-pill-idle');
+        }
+      });
+
+      document.querySelectorAll('[data-tab-panel]').forEach(panel => {
+        const allowed = panel.dataset.tabPanel.split(' ');
+        if (allowed.includes(tabName)) {
+          panel.classList.remove('hidden');
+        } else {
+          panel.classList.add('hidden');
+        }
+      });
+
+      window.location.hash = tabName;
+    }
+
+    function loadPipelineIfNeeded() {
+      if (!pipelineLoaded) {
+        pipelineLoaded = true;
+        htmx.ajax('GET', '/partials/pipeline', { target: '#pipeline-panel', swap: 'innerHTML' });
+      }
+    }
+
+    function filterPipelineStage(stage) {
+      switchTab('pipeline');
+      if (pipelineLoaded && typeof applyTrackingStageFilter === 'function') {
+        applyTrackingStageFilter(stage);
+        return;
+      }
+      pipelineLoaded = true;
+      const url = stage ? '/partials/pipeline?stage=' + encodeURIComponent(stage) : '/partials/pipeline';
+      htmx.ajax('GET', url, { target: '#pipeline-panel', swap: 'innerHTML' });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const hash = (window.location.hash || '').replace('#', '');
+      if (['overview', 'agents', 'pipeline', 'logs', 'koneksi'].includes(hash)) {
+        switchTab(hash);
+        if (hash === 'pipeline') loadPipelineIfNeeded();
+      }
+    });
+  </script>
+</body>
+</html>

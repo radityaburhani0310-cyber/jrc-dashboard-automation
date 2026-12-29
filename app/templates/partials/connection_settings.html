@@ -1,0 +1,97 @@
+<div class="bento-card p-6 space-y-5">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-base font-semibold text-[#18181B]">Pengaturan Koneksi (Google Sheets &amp; OJS)</h2>
+        {% if sheets_mode == "Belum Terhubung" %}
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#E07A5F]/15 text-[#B4462B] border border-[#E07A5F]/35">
+            {{ sheets_mode }}
+          </span>
+        {% else %}
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#6B9E78]/15 text-[#3B6B47] border border-[#6B9E78]/35">
+            {{ sheets_mode }}
+          </span>
+        {% endif %}
+      </div>
+      <p class="text-xs text-[#78736A] mt-1">
+        Hubungkan tab <code class="text-[#18181B] bg-[#EBE8E2] px-1.5 py-0.5 rounded">DB_Tracking</code> melalui Google Apps Script Web App atau Service Account JSON.
+      </p>
+    </div>
+
+    <button
+      hx-post="/api/settings/test-sheets"
+      hx-target="#connection-panel"
+      hx-swap="innerHTML"
+      class="px-3.5 py-2 text-xs font-medium rounded-full bg-white hover:bg-[#EBE8E2] text-[#18181B] border border-[#DED9CF] transition shrink-0"
+    >
+      Test Koneksi Sheets
+    </button>
+  </div>
+
+  {% if feedback %}
+    <div class="px-4 py-2.5 rounded-xl text-xs border {% if feedback_ok %}bg-[#6B9E78]/12 text-[#3B6B47] border-[#6B9E78]/35{% else %}bg-[#E07A5F]/12 text-[#B4462B] border-[#E07A5F]/35{% endif %}">
+      {{ feedback }}
+    </div>
+  {% endif %}
+
+  <form
+    hx-post="/api/settings/connection"
+    hx-target="#connection-panel"
+    hx-swap="innerHTML"
+    class="grid grid-cols-1 md:grid-cols-2 gap-4"
+  >
+    <div class="md:col-span-2">
+      <label class="block text-xs font-medium text-[#5C574F] mb-1.5">Google Apps Script Web App URL</label>
+      <input
+        type="url"
+        name="apps_script_url"
+        value="{{ apps_script_url }}"
+        placeholder="https://script.google.com/macros/s/.../exec"
+        class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-white border border-[#DED9CF] text-[#18181B] focus:outline-none focus:border-[#18181B]"
+      />
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-[#5C574F] mb-1.5">Apps Script Secret Token</label>
+      <input
+        type="password"
+        name="apps_script_token"
+        value="{{ apps_script_token }}"
+        placeholder="Token rahasia yang sama dengan di Code.gs"
+        class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-white border border-[#DED9CF] text-[#18181B] focus:outline-none focus:border-[#18181B]"
+      />
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5">
+      <div>
+        <label class="block text-xs font-medium text-[#5C574F] mb-1.5">OJS Username (opsional)</label>
+        <input
+          type="text"
+          name="ojs_username"
+          value="{{ ojs_username }}"
+          placeholder="karisma1990"
+          class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-white border border-[#DED9CF] text-[#18181B] focus:outline-none focus:border-[#18181B]"
+        />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-[#5C574F] mb-1.5">OJS Password (opsional)</label>
+        <input
+          type="password"
+          name="ojs_password"
+          value=""
+          placeholder="{% if has_ojs_password %}Tersimpan (isi untuk ubah){% else %}Password OJS{% endif %}"
+          class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-white border border-[#DED9CF] text-[#18181B] focus:outline-none focus:border-[#18181B]"
+        />
+      </div>
+    </div>
+
+    <div class="md:col-span-2 flex justify-end pt-1">
+      <button
+        type="submit"
+        class="px-5 py-2 text-xs font-semibold rounded-full bg-[#18181B] hover:bg-[#2E2E33] text-white transition"
+      >
+        Simpan Pengaturan
+      </button>
+    </div>
+  </form>
+</div>

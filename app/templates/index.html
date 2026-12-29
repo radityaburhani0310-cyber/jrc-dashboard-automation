@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <!-- Hero Overview Card (Today Tab) -->
+  <section
+    id="hero-panel"
+    data-tab-panel="overview"
+    hx-get="/partials/hero"
+    hx-trigger="every 8s"
+    hx-swap="innerHTML"
+  >
+    {% include "partials/hero_overview.html" %}
+  </section>
+
+  <!-- Status Sesi OJS & Global Dry-Run Strip (Visible on Today, Agents, Koneksi) -->
+  <section
+    id="session-panel"
+    data-tab-panel="overview agents koneksi"
+    hx-get="/partials/session"
+    hx-trigger="every 5s"
+    hx-swap="innerHTML"
+  >
+    {% include "partials/session_status.html" %}
+  </section>
+
+  <!-- 5 Agent Bento Grid + Dark Contrast Summary Card (Today & 5 Agents) -->
+  <section data-tab-panel="overview agents" class="space-y-3">
+    <div class="flex items-center justify-between px-1">
+      <h2 class="text-base font-semibold text-[#18181B]">Kontrol Agent Otomatisasi</h2>
+      <span class="text-xs text-[#78736A]">Sinkronisasi real-time tiap 4 detik</span>
+    </div>
+    <div
+      id="agents-panel"
+      hx-get="/partials/agents"
+      hx-trigger="every 4s"
+      hx-swap="innerHTML"
+      hx-on::before-swap="if (this.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') { event.detail.shouldSwap = false; }"
+    >
+      {% include "partials/agent_cards.html" %}
+    </div>
+  </section>
+
+  <!-- Pipeline DB_Tracking (Pipeline Tab) -->
+  <section data-tab-panel="pipeline" class="hidden space-y-3">
+    <div id="pipeline-panel">
+      <div class="bento-card p-8 text-center text-sm text-[#78736A]">
+        Memuat data tab <code class="text-[#18181B]">DB_Tracking</code>...
+      </div>
+    </div>
+  </section>
+
+  <!-- Log Eksekusi Real-time & Screenshot Error (Today & Logs Tab) -->
+  <section data-tab-panel="overview logs" class="space-y-3">
+    <div class="flex items-center justify-between px-1">
+      <h2 class="text-base font-semibold text-[#18181B]">Log Eksekusi Real-time &amp; Screenshot Error</h2>
+      <button
+        type="button"
+        onclick="switchTab('logs')"
+        class="text-xs font-medium text-[#78736A] hover:text-[#18181B] transition"
+      >
+        Lihat semua &rarr;
+      </button>
+    </div>
+    <div
+      id="logs-panel"
+      hx-get="/partials/logs"
+      hx-trigger="every 4s"
+      hx-swap="innerHTML"
+    >
+      {% include "partials/logs_table.html" %}
+    </div>
+  </section>
+
+  <!-- Pengaturan Koneksi Google Sheets & OJS (Koneksi Tab) -->
+  <section id="connection-panel" data-tab-panel="koneksi" class="hidden">
+    {% include "partials/connection_settings.html" %}
+  </section>
+{% endblock %}
